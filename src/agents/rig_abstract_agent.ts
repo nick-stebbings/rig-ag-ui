@@ -17,6 +17,7 @@ import {
 	STRUCTURED_TOOL_MARKER,
 	parseStructuredToolCall,
 } from "./agui_contract";
+import { productIdFromContext } from "./product";
 import {
 	RigContinuationRejectedError,
 	RigRecoveryError,
@@ -33,6 +34,17 @@ const UUID_PATTERN =
  */
 export function isUuid(candidate: string | undefined): candidate is string {
 	return typeof candidate === "string" && UUID_PATTERN.test(candidate);
+}
+
+/**
+ * The `product_id` field of a Rig session create or message body: the
+ * product of the run context, or no field.
+ */
+export function productField(
+	context: ReadonlyArray<{ type: string; value: unknown }>,
+): { product_id?: string } {
+	const productId = productIdFromContext(context);
+	return productId ? { product_id: productId } : {};
 }
 
 /**
@@ -614,6 +626,7 @@ export class RigAbstractAgent extends EventEmitter {
 										agent_id: agentType,
 										user_id: this.getUserIdFromMetadata(),
 										context: context,
+										...productField(context),
 									},
 									// Pass the client's AG-UI threadId through so the rig
 									// session is created UNDER that id (the backend
@@ -775,6 +788,7 @@ export class RigAbstractAgent extends EventEmitter {
 					// Forward auth token for workflow execution (JWT from original request)
 					auth_token: authToken,
 					user_id: this.getUserIdFromMetadata(),
+					...productField(context),
 					metadata: agui
 						? { context, ag_ui: { ...agui, response_message_id: messageId } }
 						: context.length > 0
