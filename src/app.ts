@@ -15,6 +15,7 @@ import {
 	type AguiRunEnvelope,
 	AguiToolSchema,
 } from "./agents/agui_contract";
+import { productContext } from "./agents/product";
 import { metricsMiddleware } from "./middleware/metrics";
 import { clientIp, createRateLimiters } from "./middleware/rate_limit";
 import {
@@ -492,6 +493,7 @@ export class AguiMiddlewareApp {
 					value: ctx.value as unknown,
 				})) ?? []),
 				...collectForwardedHeaderContext(req.headers),
+				...productContext(req.headers),
 			];
 
 			// Start agent run - convert tools to the expected format
@@ -737,6 +739,7 @@ export class AguiMiddlewareApp {
 					value: ctx.value as unknown,
 				})),
 				...collectForwardedHeaderContext(req.headers),
+				...productContext(req.headers),
 			];
 
 			// Create or get session

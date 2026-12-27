@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { PRODUCT_CONTEXT_TYPE } from "./product";
 import {
 	INTERNAL_SERVICE_TOKEN_HEADER,
 	isUuid,
 	parseToolResultMarker,
+	productField,
 	rigApiHeaders,
 } from "./rig_abstract_agent";
 
@@ -72,5 +74,20 @@ describe("rigApiHeaders", () => {
 		expect(rigApiHeaders("  ")).not.toHaveProperty(
 			INTERNAL_SERVICE_TOKEN_HEADER,
 		);
+	});
+});
+
+describe("productField", () => {
+	it("names the product of the run context", () => {
+		expect(
+			productField([{ type: PRODUCT_CONTEXT_TYPE, value: "leads" }]),
+		).toEqual({ product_id: "leads" });
+	});
+
+	it("adds no field without a valid product", () => {
+		expect(productField([])).toEqual({});
+		expect(
+			productField([{ type: PRODUCT_CONTEXT_TYPE, value: "<x>" }]),
+		).toEqual({});
 	});
 });
